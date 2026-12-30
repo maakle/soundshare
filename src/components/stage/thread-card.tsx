@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Pencil, Trash2 } from "lucide-react";
 import { relativeTime } from "@/lib/relative-time";
 import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ export function ThreadCard({
   return (
     <article
       className={cn(
-        "max-h-[32rem] overflow-y-auto rounded-2xl bg-card p-4 transition-colors",
+        "max-h-[32rem] overflow-y-auto rounded-xl bg-card p-3 transition-colors",
         active && "bg-accent",
         (resolved || pending) && "opacity-60",
       )}
@@ -49,7 +49,7 @@ export function ThreadCard({
           type="button"
           onClick={() => onOpen(thread)}
           aria-label={`Play from ${formatTime(thread.timestampMs)}`}
-          className="rounded-full px-2 py-0.5 text-sm font-bold text-[#14201b] hover:brightness-110"
+          className="rounded-full px-1.5 py-0.5 text-xs font-bold text-[#14201b] hover:brightness-110"
           style={{ backgroundColor: thread.author.color }}
         >
           {formatTime(thread.timestampMs)}
@@ -62,9 +62,9 @@ export function ThreadCard({
             title={resolved ? "Reopen" : "Mark as done"}
             disabled={pending}
             onClick={() => run(() => setResolved(thread.id, !resolved))}
-            className="grid size-7 shrink-0 place-items-center rounded-full border border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="grid size-6 shrink-0 place-items-center rounded-full border border-input text-muted-foreground transition-colors hover:border-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
-            <Check className="size-4" />
+            <Check className="size-3.5" />
           </button>
         )}
       </Message>
@@ -74,7 +74,7 @@ export function ThreadCard({
         </p>
       )}
       {thread.replies.length > 0 && (
-        <ol className="mt-4 space-y-4 border-t pt-4">
+        <ol className="mt-3 space-y-3 border-t pt-3">
           {thread.replies.map((reply) => (
             <li key={reply.id}>
               <Message message={reply} />
@@ -108,14 +108,14 @@ function Message({
   }
 
   return (
-    <div className={cn(pending && "opacity-50")}>
-      <div className="flex items-center gap-2.5">
-        <Avatar person={author} />
+    <div className={cn("group/message", pending && "opacity-50")}>
+      <div className="flex items-center gap-2">
+        <Avatar person={author} className="size-6 text-[0.625rem]" />
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-semibold">
+          <p className="truncate text-[0.8125rem] font-semibold">
             {author.isViewer ? "You" : author.name}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-[0.6875rem] text-muted-foreground">
             {message.createdAt && (
               <time dateTime={message.createdAt} suppressHydrationWarning>
                 {relativeTime(new Date(message.createdAt))}
@@ -124,6 +124,35 @@ function Message({
             {message.edited && ", edited"}
           </p>
         </div>
+        {!editing && (message.canEdit || message.canDelete) && (
+          // Always visible on touch screens, which have no hover.
+          <div className="flex shrink-0 text-muted-foreground transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 [@media(hover:hover)]:opacity-0">
+            {message.canEdit && (
+              <button
+                type="button"
+                aria-label="Edit"
+                title="Edit"
+                onClick={() => setEditing(true)}
+                disabled={pending}
+                className="grid size-6 place-items-center rounded-full hover:text-foreground"
+              >
+                <Pencil className="size-3.5" />
+              </button>
+            )}
+            {message.canDelete && (
+              <button
+                type="button"
+                aria-label="Delete"
+                title="Delete"
+                onClick={remove}
+                disabled={pending}
+                className="grid size-6 place-items-center rounded-full hover:text-danger-text"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            )}
+          </div>
+        )}
         {children}
       </div>
       {editing ? (
@@ -133,35 +162,9 @@ function Message({
           onClose={() => setEditing(false)}
         />
       ) : (
-        <>
-          <p className="mt-2.5 text-[0.9375rem] leading-snug break-words whitespace-pre-wrap">
-            {message.body}
-          </p>
-          {(message.canEdit || message.canDelete) && (
-            <p className="mt-1.5 flex gap-3 text-xs text-muted-foreground">
-              {message.canEdit && (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  disabled={pending}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  Edit
-                </button>
-              )}
-              {message.canDelete && (
-                <button
-                  type="button"
-                  onClick={remove}
-                  disabled={pending}
-                  className="underline underline-offset-2 hover:text-danger-text"
-                >
-                  Delete
-                </button>
-              )}
-            </p>
-          )}
-        </>
+        <p className="mt-1.5 text-[0.8125rem] leading-snug break-words whitespace-pre-wrap">
+          {message.body}
+        </p>
       )}
       {error && (
         <p role="alert" className="mt-1 text-sm text-danger-text">

@@ -1,4 +1,4 @@
-const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const format = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" });
 
 const UNITS = [
   ["year", 31_536_000],
@@ -9,7 +9,7 @@ const UNITS = [
   ["minute", 60],
 ] as const;
 
-/** "21 minutes ago" */
+/** "21m ago" */
 export function relativeTime(date: Date, now = new Date()) {
   const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
   for (const [unit, size] of UNITS) {
