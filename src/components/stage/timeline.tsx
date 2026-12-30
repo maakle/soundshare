@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  memo,
-  useId,
-  useMemo,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { memo, useId, useMemo, useState } from "react";
+import { SeekSlider } from "@/components/player/seek-slider";
 import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { resample } from "@/lib/waveform";
@@ -21,7 +15,6 @@ const PITCH = 5;
 const HEIGHT = 168;
 /** Share of the height above the centre line; the rest is the reflection. */
 const TOP = 0.64;
-const STEP_MS = 5000;
 
 export function Timeline({
   peaks,
@@ -48,67 +41,33 @@ export function Timeline({
     [threads, durationMs, width],
   );
 
-  function msAt(event: PointerEvent<HTMLElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const ratio = (event.clientX - box.left) / box.width;
-    return Math.min(1, Math.max(0, ratio)) * durationMs;
-  }
-
-  function onKeyDown(event: KeyboardEvent) {
-    const target = {
-      ArrowLeft: positionMs - STEP_MS,
-      ArrowDown: positionMs - STEP_MS,
-      ArrowRight: positionMs + STEP_MS,
-      ArrowUp: positionMs + STEP_MS,
-      Home: 0,
-      End: durationMs,
-    }[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    onSeek(target);
-  }
-
   return (
     <div ref={ref} className="relative">
-      <div
-        role="slider"
-        tabIndex={0}
-        aria-label="Playback position"
-        aria-valuemin={0}
-        aria-valuemax={Math.round(durationMs / 1000)}
-        aria-valuenow={Math.round(positionMs / 1000)}
-        aria-valuetext={formatTime(positionMs)}
-        onKeyDown={onKeyDown}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          onSeek(msAt(event));
-        }}
-        onPointerMove={(event) => {
-          const ms = msAt(event);
-          if (event.pointerType === "mouse") setHoverMs(ms);
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) onSeek(ms);
-        }}
-        onPointerLeave={() => setHoverMs(null)}
-        className="relative cursor-pointer touch-pan-y rounded-lg outline-offset-8 focus-visible:outline-2"
-        style={{ height: HEIGHT }}
+      <SeekSlider
+        positionMs={positionMs}
+        durationMs={durationMs}
+        onSeek={onSeek}
+        onHover={setHoverMs}
+        className="outline-offset-8"
       >
-        {width > 0 && (
-          <Bars
-            peaks={peaks}
-            width={width}
-            durationMs={durationMs}
-            threads={threads}
-            progress={progress}
-          />
-        )}
+        <div style={{ height: HEIGHT }}>
+          {width > 0 && (
+            <Bars
+              peaks={peaks}
+              width={width}
+              durationMs={durationMs}
+              threads={threads}
+              progress={progress}
+            />
+          )}
+        </div>
         {hoverMs !== null && (
           <Marker ratio={hoverMs / durationMs} className="bg-foreground/40">
             {formatTime(hoverMs)}
           </Marker>
         )}
         <Marker ratio={progress} className="bg-foreground" />
-      </div>
+      </SeekSlider>
 
       <div className="relative mt-2 h-9">
         {width > 0 && threads.map((thread, index) => {

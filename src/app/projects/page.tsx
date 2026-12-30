@@ -12,6 +12,7 @@ import { listProjects } from "@/server/projects";
 import { getViewer } from "@/server/viewer";
 import { DeleteProjectButton } from "./delete-project-button";
 import { NewProject } from "./new-project";
+import { ProjectsSkeleton } from "./projects-skeleton";
 
 export const metadata: Metadata = { title: "Your projects" };
 
@@ -21,9 +22,7 @@ export default function ProjectsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
         <h1 className="text-4xl font-bold tracking-tight">Your projects</h1>
-        <Suspense
-          fallback={<p className="mt-6 text-muted-foreground">Loading your projects…</p>}
-        >
+        <Suspense fallback={<ProjectsSkeleton />}>
           <Projects />
         </Suspense>
       </main>

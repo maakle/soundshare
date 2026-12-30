@@ -6,6 +6,7 @@ Upload a track, share one link, and get comments pinned to the exact second.
 - **Add versions** as the mix progresses. Each keeps its own comments, and switching
   between them keeps your place so you can compare.
 - **Share** one private link per project. Anyone who has it can listen without an account.
+- **Keep listening** while you browse: the player stays docked at the bottom of every page.
 - **Comment** at a moment in the audio, and reply in threads. This needs an account.
 - **Sign in** with Google, a 6-digit code by email, or a link by email. Sessions last 30 days.
 
