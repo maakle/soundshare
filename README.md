@@ -31,7 +31,7 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
 ## Deploy to Vercel
 
 1. Import the repository in Vercel.
-2. In the project's **Storage** tab, add **Neon** (Postgres) and a **Blob** store
+2. In the project's **Storage** tab, add **Prisma Postgres** and a **Blob** store
    with **private** access. Both set their own environment variables.
 3. Add the remaining variables:
 
@@ -45,8 +45,12 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
 4. In the Google client, add `https://<your domain>/api/auth/callback/google` as
    an authorized redirect URI. For local use, also add
    `http://localhost:3000/api/auth/callback/google`.
-5. Deploy. Database migrations run as part of each build, previews included, so
-   turn on Neon's preview branches to keep them away from production data.
+5. Open the project's connection to the database in Vercel and turn on
+   **Create Preview Database**. Migrations run as part of each build, previews
+   included, and this gives every preview branch its own empty database. Without
+   it, previews use and migrate the production database.
+6. Deploy. If you deployed before adding the database, redeploy so the build
+   picks up the new variables.
 
 ## How it fits together
 

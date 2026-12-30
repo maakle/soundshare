@@ -29,7 +29,7 @@ function Shell({ hue, children }: { hue?: number; children: ReactNode }) {
     <div
       className={cn(
         "flex flex-1 flex-col bg-background text-foreground",
-        hue !== undefined && "project-hue",
+        hue !== undefined && "project-accent",
       )}
       style={hue === undefined ? undefined : ({ "--hue": hue } as CSSProperties)}
     >
