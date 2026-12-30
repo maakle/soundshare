@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { SignOutButton } from "@/components/sign-out-button";
 import { getViewer } from "@/server/viewer";
 
 export function SiteHeader() {
@@ -35,7 +34,9 @@ async function ViewerNav() {
       <Button asChild variant="ghost">
         <Link href="/projects">Your projects</Link>
       </Button>
-      <SignOutButton />
+      <Button asChild variant="ghost">
+        <Link href="/settings">Settings</Link>
+      </Button>
     </>
   );
 }

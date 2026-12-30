@@ -8,6 +8,9 @@ Upload a track, share one link, and get comments pinned to the exact second.
 - **Share** one private link per project. Anyone who has it can listen without an account.
 - **Keep listening** while you browse: the player stays docked at the bottom of every page.
 - **Comment** at a moment in the audio, and reply in threads. This needs an account.
+- **Settle it**: edit your comments and mark threads as done, which tucks them away.
+- **Download** the original files. Owners always can; listeners if the owner allows it.
+- **Delete** all projects, or the whole account, from the settings.
 - **Sign in** with Google, a 6-digit code by email, or a link by email. Sessions last 30 days.
 
 Built with Next.js, Better Auth, Prisma, Postgres, Vercel Blob, Tailwind and shadcn/ui.
@@ -59,7 +62,8 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
 | --- | --- |
 | `src/server` | Auth, database, storage, email and server actions. Permission checks live here. |
 | `src/components/stage` | The waveform and the comment threads beneath it |
-| `src/app/p/[slug]` | The shared project page |
+| `src/app/(app)` | Pages with the sidebar: projects, settings and the shared project page |
+| `src/app/(app)/p/[slug]` | The shared project page |
 | `src/app/api` | Uploads, audio playback and Better Auth |
 
 Browsers upload straight to Blob with a short-lived URL, because Vercel limits

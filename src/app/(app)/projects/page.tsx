@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CopyLinkButton } from "@/components/copy-link-button";
-import { SiteHeader } from "@/components/site-header";
 import { Waveform } from "@/components/waveform";
 import { formatTime } from "@/lib/time";
 import { projectHue } from "@/lib/utils";
@@ -18,15 +17,12 @@ export const metadata: Metadata = { title: "Your projects" };
 
 export default function ProjectsPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-4xl font-bold tracking-tight">Your projects</h1>
-        <Suspense fallback={<ProjectsSkeleton />}>
-          <Projects />
-        </Suspense>
-      </main>
-    </>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <h1 className="text-4xl font-bold tracking-tight">Your projects</h1>
+      <Suspense fallback={<ProjectsSkeleton />}>
+        <Projects />
+      </Suspense>
+    </main>
   );
 }
 

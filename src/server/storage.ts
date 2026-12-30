@@ -9,6 +9,7 @@ import {
   del,
   head,
   issueSignedToken,
+  list,
   presignUrl,
 } from "@vercel/blob";
 import { MAX_UPLOAD_BYTES } from "@/lib/audio-file";
@@ -57,6 +58,25 @@ export async function storedSize(pathname: string): Promise<number | null> {
 export async function deleteStored(pathname: string) {
   if (storageDriver() === "vercel-blob") await del(pathname);
   else await rm(localPath(pathname), { force: true });
+}
+
+/** Everything a user has uploaded, including uploads that never got used. */
+export async function deleteAllStored(userId: string) {
+  const folder = `tracks/${userId}/`;
+  if (storageDriver() === "local") {
+    await rm(localPath(folder), { recursive: true, force: true });
+    return;
+  }
+  const pathnames: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: folder, cursor });
+    pathnames.push(...page.blobs.map((blob) => blob.pathname));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  for (let i = 0; i < pathnames.length; i += 100) {
+    await del(pathnames.slice(i, i + 100));
+  }
 }
 
 /** A temporary URL the browser can stream a private blob from. */

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Pause, Play } from "lucide-react";
+import { Download, Pause, Play } from "lucide-react";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PlaybackToggles } from "@/components/player/playback-toggles";
 import { usePlayer, usePlayerPosition } from "@/components/player/player-provider";
@@ -10,6 +10,7 @@ import { activeThreadId } from "@/components/stage/active-thread";
 import { ThreadRail } from "@/components/stage/thread-rail";
 import { Timeline } from "@/components/stage/timeline";
 import type { ThreadView } from "@/components/stage/types";
+import { Button } from "@/components/ui/button";
 import type { UploadTarget } from "@/components/upload/use-audio-upload";
 import { formatTime } from "@/lib/time";
 import { Composer, type ViewerState } from "./composer";
@@ -29,12 +30,14 @@ export type VersionView = {
 export function ProjectRoom({
   viewer,
   uploadTarget,
+  canDownload,
   project,
   versions,
 }: {
   viewer: ViewerState;
   /** Set for the owner, who can add versions. */
   uploadTarget: UploadTarget | null;
+  canDownload: boolean;
   project: { slug: string; title: string; artist: string };
   /** Newest first, and never empty. */
   versions: VersionView[];
@@ -49,7 +52,16 @@ export function ProjectRoom({
     ? Number(inUrl)
     : player.track?.slug === slug && player.track.number;
   const version = versions.find(({ number }) => number === wanted) ?? versions[0];
-  const { id: versionId, number, durationMs, peaks, threads } = version;
+  const { id: versionId, number, durationMs, peaks } = version;
+
+  // Threads that are done stay out of the way until asked for.
+  const [showDone, setShowDone] = useState(false);
+  const doneCount = version.threads.filter(({ resolved }) => resolved).length;
+  const threads = useMemo(
+    () => version.threads.filter(({ resolved }) => showDone || !resolved),
+    [version.threads, showDone],
+  );
+
   const track = useMemo(
     () => ({ slug, versionId, number, title, artist, durationMs, peaks }),
     [slug, versionId, number, title, artist, durationMs, peaks],
@@ -170,7 +182,16 @@ export function ProjectRoom({
             />
             <p className="mt-1 text-muted-foreground">{project.artist}</p>
           </div>
-          <CopyLinkButton slug={slug} />
+          <div className="flex flex-wrap gap-2">
+            {canDownload && (
+              <Button asChild variant="outline">
+                <a href={`/api/projects/${slug}/versions/${versionId}/download`} download>
+                  <Download /> Download
+                </a>
+              </Button>
+            )}
+            <CopyLinkButton slug={slug} />
+          </div>
         </div>
 
         <VersionBar
@@ -189,6 +210,16 @@ export function ProjectRoom({
             <span role="alert" className="font-medium text-danger-text">
               The audio didn’t load. Press play to try again.
             </span>
+          )}
+          {doneCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={showDone}
+              onClick={() => setShowDone(!showDone)}
+            >
+              {showDone ? "Hide" : "Show"} {doneCount} done
+            </Button>
           )}
           <PlaybackToggles />
           <span className="text-muted-foreground">{formatTime(durationMs)}</span>
@@ -213,7 +244,9 @@ export function ProjectRoom({
           />
         ) : (
           <p className="mt-6 text-center text-muted-foreground">
-            No comments on v{version.number} yet. Press play and say something when you hear it.
+            {doneCount > 0
+              ? `Every comment on v${number} is done.`
+              : `No comments on v${number} yet. Press play and say something when you hear it.`}
           </p>
         )}
       </div>
