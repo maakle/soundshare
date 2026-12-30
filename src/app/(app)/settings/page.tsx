@@ -44,7 +44,7 @@ async function Settings() {
           title={storage.files === 1 ? "1 audio file" : `${storage.files} audio files`}
           description="Every version in your projects counts. Deleting one frees up its space."
         >
-          <p className="text-2xl font-bold tracking-tight tabular-nums">
+          <p className="text-2xl font-bold tracking-tight">
             {formatBytes(storage.bytes)}
           </p>
         </Row>
