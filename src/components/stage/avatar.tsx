@@ -13,7 +13,7 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-bold text-[#14201b]",
+        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-bold text-[#191919]",
         className,
       )}
       style={{ backgroundColor: person.color }}
