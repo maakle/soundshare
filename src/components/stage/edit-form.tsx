@@ -32,7 +32,7 @@ export function EditForm({
   }
 
   return (
-    <form action={save} className="mt-2.5">
+    <form action={save} className="mt-2">
       <Textarea
         autoFocus
         aria-label="Edit comment"
@@ -49,7 +49,7 @@ export function EditForm({
           }
           if (event.key === "Escape") onClose();
         }}
-        className="min-h-0 resize-none"
+        className="min-h-0 resize-none px-2.5 py-1.5 md:text-[0.8125rem]"
       />
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger-text">
@@ -57,10 +57,10 @@ export function EditForm({
         </p>
       )}
       <div className="mt-2 flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !body.trim()}>
+        <Button type="submit" size="xs" disabled={pending || !body.trim()}>
           Save
         </Button>
-        <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={onClose}>
+        <Button type="button" size="xs" variant="ghost" disabled={pending} onClick={onClose}>
           Cancel
         </Button>
       </div>

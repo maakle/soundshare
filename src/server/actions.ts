@@ -195,7 +195,7 @@ export async function deleteProject(slug: string): Promise<Result> {
     found.project.versions.map(({ pathname }) => deleteStored(pathname)),
   );
   await db.project.delete({ where: { id: found.project.id } });
-  revalidatePath("/projects");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

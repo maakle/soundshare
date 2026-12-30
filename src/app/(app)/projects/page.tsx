@@ -2,6 +2,9 @@ import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DeleteProjectButton } from "@/components/delete-project-button";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { Waveform } from "@/components/waveform";
 import { formatTime } from "@/lib/time";
@@ -9,7 +12,6 @@ import { projectHue } from "@/lib/utils";
 import { storageDriver } from "@/server/storage";
 import { listProjects } from "@/server/projects";
 import { getViewer } from "@/server/viewer";
-import { DeleteProjectButton } from "./delete-project-button";
 import { NewProject } from "./new-project";
 import { ProjectsSkeleton } from "./projects-skeleton";
 
@@ -78,7 +80,16 @@ async function Projects() {
               </Link>
               <div className="flex shrink-0 gap-1">
                 <CopyLinkButton slug={project.slug} />
-                <DeleteProjectButton slug={project.slug} title={project.title} />
+                <DeleteProjectButton slug={project.slug} title={project.title}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Delete"
+                    aria-label={`Delete ${project.title}`}
+                  >
+                    <Trash2 />
+                  </Button>
+                </DeleteProjectButton>
               </div>
             </li>
           ))}

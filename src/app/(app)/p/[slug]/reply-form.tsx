@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Reply } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { addComment } from "@/server/actions";
@@ -24,10 +25,12 @@ export function ReplyForm({
   if (!open) {
     return (
       <Button
-        variant="link"
-        className="mt-3 h-auto p-0"
+        variant="ghost"
+        size="xs"
+        className="mt-1.5 -ml-1.5 text-muted-foreground"
         onClick={() => setOpen(true)}
       >
+        <Reply />
         Reply
       </Button>
     );
@@ -49,7 +52,7 @@ export function ReplyForm({
 
   return (
     <form
-      className="mt-4"
+      className="mt-3"
       onSubmit={(event) => {
         event.preventDefault();
         post();
@@ -70,7 +73,7 @@ export function ReplyForm({
           }
           if (event.key === "Escape" && !body) setOpen(false);
         }}
-        className="min-h-0 resize-none"
+        className="min-h-0 resize-none px-2.5 py-1.5 md:text-[0.8125rem]"
       />
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger-text">
@@ -78,12 +81,12 @@ export function ReplyForm({
         </p>
       )}
       <div className="mt-2 flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !body.trim()}>
+        <Button type="submit" size="xs" disabled={pending || !body.trim()}>
           Post reply
         </Button>
         <Button
           type="button"
-          size="sm"
+          size="xs"
           variant="ghost"
           disabled={pending}
           onClick={() => setOpen(false)}

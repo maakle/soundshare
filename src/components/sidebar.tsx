@@ -64,10 +64,10 @@ function Frame({ state, children }: { state: "ready" | "loading"; children: Reac
   return (
     <aside
       data-sidebar={state}
-      className="sticky top-0 hidden h-[calc(100dvh-var(--player-height,0px))] w-60 shrink-0 flex-col overflow-x-clip border-r px-3 pb-3 whitespace-nowrap transition-[width] duration-200 collapsed:w-16 lg:flex"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-x-clip border-r px-3 pb-3 whitespace-nowrap transition-[width] duration-200 collapsed:w-16 lg:flex"
     >
       <div className="flex h-16 shrink-0 items-center justify-between">
-        <Link href="/" className="pl-3 text-xl font-bold tracking-tight collapsed:hidden">
+        <Link href="/projects" className="pl-3 text-xl font-bold tracking-tight collapsed:hidden">
           soundshare
         </Link>
         <SidebarToggle />

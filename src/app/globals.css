@@ -57,9 +57,9 @@
   }
 }
 
-/* Space taken by the docked player: the bar plus its padding. */
+/* Space taken by the docked player. */
 body:has([data-player-bar]) {
-  --player-height: calc(5.5rem + env(safe-area-inset-bottom));
+  --player-height: calc(5rem + env(safe-area-inset-bottom));
 }
 
 @theme inline {

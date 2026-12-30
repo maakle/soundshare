@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download, Pause, Play } from "lucide-react";
+import { Download, Pause, Play, Trash2 } from "lucide-react";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { PlaybackToggles } from "@/components/player/playback-toggles";
 import { usePlayer, usePlayerPosition } from "@/components/player/player-provider";
@@ -10,6 +10,7 @@ import { activeThreadId } from "@/components/stage/active-thread";
 import { ThreadRail } from "@/components/stage/thread-rail";
 import { Timeline } from "@/components/stage/timeline";
 import type { ThreadView } from "@/components/stage/types";
+import { DeleteProjectButton } from "@/components/delete-project-button";
 import { Button } from "@/components/ui/button";
 import type { UploadTarget } from "@/components/upload/use-audio-upload";
 import { formatTime } from "@/lib/time";
@@ -191,6 +192,18 @@ export function ProjectRoom({
               </Button>
             )}
             <CopyLinkButton slug={slug} />
+            {uploadTarget && (
+              <DeleteProjectButton slug={slug} title={project.title} leavePage>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  title="Delete project"
+                  aria-label="Delete project"
+                >
+                  <Trash2 />
+                </Button>
+              </DeleteProjectButton>
+            )}
           </div>
         </div>
 
