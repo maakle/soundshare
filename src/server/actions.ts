@@ -7,7 +7,7 @@ import { z } from "zod";
 import { MAX_UPLOAD_BYTES, isOwnUploadPath, titleFrom } from "@/lib/audio-file";
 import { auth } from "./auth";
 import { db } from "./db";
-import { deleteStored, storedSize } from "./storage";
+import { deleteAllStored, deleteStored, storedSize } from "./storage";
 import { getViewer } from "./viewer";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -25,6 +25,39 @@ export async function saveName(input: string): Promise<Result> {
     body: { name: name.data },
     headers: await headers(),
   });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setAllowDownloads(allowed: boolean): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer) return fail(SIGNED_OUT);
+  await db.user.update({
+    where: { id: viewer.id },
+    data: { allowDownloads: allowed === true },
+  });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteAllProjects(): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer) return fail(SIGNED_OUT);
+  // Files first: if this throws, the projects are still there to try again.
+  await deleteAllStored(viewer.id);
+  await db.project.deleteMany({ where: { ownerId: viewer.id } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Projects, comments, sessions and linked logins go with the user. */
+export async function deleteAccount(): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer) return fail(SIGNED_OUT);
+  await deleteAllStored(viewer.id);
+  await db.user.delete({ where: { id: viewer.id } });
+  // Only the cookie is left to clear.
+  await auth.api.signOut({ headers: await headers() });
   return { ok: true };
 }
 
@@ -166,6 +199,13 @@ export async function deleteProject(slug: string): Promise<Result> {
   return { ok: true };
 }
 
+const authorOrOwner = (userId: string) => ({
+  OR: [{ authorId: userId }, { version: { project: { ownerId: userId } } }],
+});
+const projectSlug = {
+  version: { select: { project: { select: { slug: true } } } },
+} as const;
+
 const bodySchema = z.string().trim().min(1).max(2000);
 
 const targetSchema = z.object({
@@ -222,17 +262,53 @@ export async function addComment(
   return { ok: true, id: comment.id };
 }
 
+export async function editComment(id: string, input: string): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer) return fail(SIGNED_OUT);
+  const body = bodySchema.safeParse(input);
+  if (!body.success) return fail("Comments need between 1 and 2,000 characters.");
+
+  const comment = await db.comment.findFirst({
+    where: { id: String(id), authorId: viewer.id },
+    select: { id: true, ...projectSlug },
+  });
+  if (!comment) return fail("You can't edit that comment.");
+
+  await db.comment.update({
+    where: { id: comment.id },
+    data: { body: body.data, editedAt: new Date() },
+  });
+  revalidatePath(`/p/${comment.version.project.slug}`);
+  return { ok: true };
+}
+
+/** Mark a thread as done, or reopen it. For its author and the project owner. */
+export async function setResolved(id: string, resolved: boolean): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer) return fail(SIGNED_OUT);
+
+  const comment = await db.comment.findFirst({
+    where: { id: String(id), parentId: null, ...authorOrOwner(viewer.id) },
+    select: { id: true, ...projectSlug },
+  });
+  if (!comment) return fail("You can't change that comment.");
+
+  await db.comment.update({
+    where: { id: comment.id },
+    data: { resolvedAt: resolved === true ? new Date() : null },
+  });
+  revalidatePath(`/p/${comment.version.project.slug}`);
+  return { ok: true };
+}
+
 /** Authors can delete their own comments; project owners can delete any. */
 export async function deleteComment(id: string): Promise<Result> {
   const viewer = await getViewer();
   if (!viewer) return fail(SIGNED_OUT);
 
   const comment = await db.comment.findFirst({
-    where: {
-      id: String(id),
-      OR: [{ authorId: viewer.id }, { version: { project: { ownerId: viewer.id } } }],
-    },
-    select: { id: true, version: { select: { project: { select: { slug: true } } } } },
+    where: { id: String(id), ...authorOrOwner(viewer.id) },
+    select: { id: true, ...projectSlug },
   });
   if (!comment) return fail("You can't delete that comment.");
 

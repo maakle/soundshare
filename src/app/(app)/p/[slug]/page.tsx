@@ -1,7 +1,6 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
 import { personColor, type MessageView } from "@/components/stage/types";
 import { cn, projectHue } from "@/lib/utils";
 import { findProject } from "@/server/projects";
@@ -27,13 +26,13 @@ export default function ProjectPage({ params }: PageProps<"/p/[slug]">) {
 function Shell({ hue, children }: { hue?: number; children: ReactNode }) {
   return (
     <div
+      data-share-page
       className={cn(
         "flex flex-1 flex-col bg-background text-foreground",
         hue !== undefined && "project-accent",
       )}
       style={hue === undefined ? undefined : ({ "--hue": hue } as CSSProperties)}
     >
-      <SiteHeader />
       <main className="flex flex-1 flex-col">{children}</main>
     </div>
   );
@@ -62,6 +61,7 @@ async function Project({ params }: Pick<PageProps<"/p/[slug]">, "params">) {
     id: string;
     body: string;
     createdAt: Date;
+    editedAt: Date | null;
     authorId: string;
     author: { name: string; image: string | null };
   }): MessageView => ({
@@ -73,6 +73,8 @@ async function Project({ params }: Pick<PageProps<"/p/[slug]">, "params">) {
       color: personColor(people.indexOf(message.authorId)),
       isViewer: viewer?.id === message.authorId,
     },
+    edited: message.editedAt !== null,
+    canEdit: viewer?.id === message.authorId,
     canDelete: isOwner || viewer?.id === message.authorId,
   });
 
@@ -83,6 +85,7 @@ async function Project({ params }: Pick<PageProps<"/p/[slug]">, "params">) {
         uploadTarget={
           isOwner ? { userId: project.ownerId, driver: storageDriver() } : null
         }
+        canDownload={isOwner || project.owner.allowDownloads}
         project={{
           slug: project.slug,
           title: project.title,
@@ -93,6 +96,8 @@ async function Project({ params }: Pick<PageProps<"/p/[slug]">, "params">) {
           threads: comments.map((comment) => ({
             ...toView(comment),
             timestampMs: comment.timestampMs ?? 0,
+            resolved: comment.resolvedAt !== null,
+            canResolve: isOwner || viewer?.id === comment.authorId,
             replies: comment.replies.map(toView),
           })),
         }))}

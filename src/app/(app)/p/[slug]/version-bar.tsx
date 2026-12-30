@@ -30,13 +30,13 @@ export function VersionBar({
         <div role="group" aria-label="Versions" className="flex flex-wrap gap-2">
           {versions.map((version) => {
             const selected = version.id === current.id;
-            const comments = version.threads.length;
+            const comments = version.threads.filter(({ resolved }) => !resolved).length;
             return (
               <button
                 key={version.id}
                 type="button"
                 aria-pressed={selected}
-                aria-label={`Version ${version.number}, ${comments} ${comments === 1 ? "comment" : "comments"}`}
+                aria-label={`Version ${version.number}, ${comments} ${comments === 1 ? "open comment" : "open comments"}`}
                 title={version.fileName}
                 onClick={() => onSelect(version.number)}
                 className={cn(

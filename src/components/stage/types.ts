@@ -11,12 +11,17 @@ export type MessageView = {
   body: string;
   /** ISO date, or null to leave it out. */
   createdAt: string | null;
+  edited: boolean;
   author: Person;
+  canEdit: boolean;
   canDelete: boolean;
 };
 
 export type ThreadView = MessageView & {
   timestampMs: number;
+  /** Marked as done. */
+  resolved: boolean;
+  canResolve: boolean;
   replies: MessageView[];
 };
 

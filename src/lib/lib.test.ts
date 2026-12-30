@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { attachment } from "./attachment";
 import { audioExtension, isOwnUploadPath, titleFrom } from "./audio-file";
 import { parseRange } from "./range";
 import { safeNext } from "./safe-next";
@@ -55,4 +56,13 @@ describe("parseRange", () => {
     ["bytes=-10", { start: 90, end: 99 }],
     ["bytes=100-", "unsatisfiable"],
   ])("%s", (header, expected) => expect(parseRange(header, 100)).toEqual(expected));
+});
+
+describe("attachment", () => {
+  it("keeps any file name without breaking out of the header", () => {
+    expect(attachment('Größe "v2".wav')).toBe(
+      `attachment; filename="Gr__e _v2_.wav"; filename*=UTF-8''Gr%C3%B6%C3%9Fe%20%22v2%22.wav`,
+    );
+    expect(attachment("a\r\nX: 1.mp3")).not.toMatch(/[\r\n]/);
+  });
 });

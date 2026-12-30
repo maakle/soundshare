@@ -31,10 +31,20 @@ export async function listProjects(ownerId: string) {
   }));
 }
 
+/** Just enough to link to each project, in the same order as the list. */
+export function listProjectTitles(ownerId: string) {
+  return db.project.findMany({
+    where: { ownerId },
+    orderBy: { updatedAt: "desc" },
+    select: { slug: true, title: true },
+  });
+}
+
 const commentFields = {
   id: true,
   body: true,
   createdAt: true,
+  editedAt: true,
   authorId: true,
   author: { select: { name: true, image: true } },
 } as const;
@@ -47,7 +57,7 @@ export function findProject(slug: string) {
       slug: true,
       title: true,
       ownerId: true,
-      owner: { select: { name: true } },
+      owner: { select: { name: true, allowDownloads: true } },
       versions: {
         orderBy: { number: "desc" },
         select: {
@@ -62,6 +72,7 @@ export function findProject(slug: string) {
             select: {
               ...commentFields,
               timestampMs: true,
+              resolvedAt: true,
               replies: { orderBy: { createdAt: "asc" }, select: commentFields },
             },
           },

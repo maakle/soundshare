@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* The sidebar folded down to icons, see sidebar-toggle.tsx. */
+@custom-variant collapsed (:root[data-sidebar-collapsed] &);
 
 /*
  * Colour carries meaning here: every project has its own hue and every
@@ -39,6 +41,20 @@
 
 :root {
   --hue: 163;
+}
+
+/*
+ * Header or sidebar, see app/(app)/layout.tsx. While that is still loading,
+ * assume a guest on share pages and someone signed in everywhere else.
+ */
+.app-frame:has([data-share-page]) [data-sidebar="loading"] {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .app-frame:has([data-sidebar="ready"]) .app-header,
+  .app-frame:has([data-sidebar="loading"]):not(:has([data-share-page])) .app-header {
+    display: none;
+  }
 }
 
 /* Space taken by the docked player: the bar plus its padding. */

@@ -49,19 +49,22 @@ model Version {
 }
 
 model Comment {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   body        String
   /// Position in the audio. Null for replies, which inherit their parent's.
   timestampMs Int?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  editedAt    DateTime?
+  /// When the thread was marked as done. Only set on top-level comments.
+  resolvedAt  DateTime?
 
   versionId String
-  version  Version   @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  authorId String
-  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  parentId String?
-  parent   Comment?  @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies  Comment[] @relation("replies")
+  version   Version   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Comment?  @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("replies")
 
   @@index([versionId, timestampMs])
   @@index([parentId])
@@ -72,17 +75,19 @@ model Comment {
 // --- Better Auth -----------------------------------------------------------
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  projects      Project[]
-  comments      Comment[]
+  id             String    @id
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  /// Whether anyone with a share link may download the original files.
+  allowDownloads Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  projects       Project[]
+  comments       Comment[]
 
   @@map("user")
 }

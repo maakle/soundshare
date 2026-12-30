@@ -31,17 +31,23 @@ const message = (id: string, author: Person, body: string) => ({
   author,
   body,
   createdAt: null,
+  edited: false,
+  canEdit: false,
   canDelete: false,
 });
+
+const unresolved = { resolved: false, canResolve: false };
 
 const THREADS: ThreadView[] = [
   {
     ...message("1", jo, "Vocal gets buried here. Maybe 1 dB up?"),
+    ...unresolved,
     timestampMs: 40_000,
     replies: [],
   },
   {
     ...message("2", sam, "Love this drop, but the kick feels late."),
+    ...unresolved,
     timestampMs: 92_000,
     replies: [
       message("3", mika, "Good ear, it was 12 ms off. Fixed in the next bounce."),
@@ -49,6 +55,7 @@ const THREADS: ThreadView[] = [
   },
   {
     ...message("4", jo, "Let the reverb tail ring out longer."),
+    ...unresolved,
     timestampMs: 171_000,
     replies: [],
   },
