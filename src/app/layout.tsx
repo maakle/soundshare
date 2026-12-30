@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { PlayerProvider } from "@/components/player/player-provider";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${schibsted.variable}`}>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <PlayerProvider>{children}</PlayerProvider>
+      </body>
     </html>
   );
 }

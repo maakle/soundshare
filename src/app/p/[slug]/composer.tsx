@@ -25,7 +25,7 @@ export function Composer({
   onPosted: (id: string) => void;
 }) {
   return (
-    <div className="sticky bottom-0 z-20 border-t bg-background pb-[env(safe-area-inset-bottom)]">
+    <div className="sticky bottom-(--player-height,0px) z-20 border-t bg-background pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6 sm:py-4">
         {viewer === "ready" ? (
           <CommentForm
