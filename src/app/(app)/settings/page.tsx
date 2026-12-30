@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/sign-out-button";
+import { formatBytes } from "@/lib/file-size";
 import { getSettings } from "@/server/settings";
 import { getViewer } from "@/server/viewer";
 import { DeleteAccountButton, DeleteProjectsButton } from "./delete-buttons";
@@ -25,7 +26,7 @@ async function Settings() {
   const viewer = await getViewer();
   if (!viewer) redirect("/sign-in?next=/settings");
   if (!viewer.name) redirect("/welcome?next=/settings");
-  const { allowDownloads, projectCount } = await getSettings(viewer.id);
+  const { allowDownloads, projectCount, storage } = await getSettings(viewer.id);
 
   return (
     <div className="mt-8 space-y-4">
@@ -37,6 +38,16 @@ async function Settings() {
       </Section>
       <Section title="Sharing">
         <DownloadsSwitch allowed={allowDownloads} />
+      </Section>
+      <Section title="Storage">
+        <Row
+          title={storage.files === 1 ? "1 audio file" : `${storage.files} audio files`}
+          description="Every version in your projects counts. Deleting one frees up its space."
+        >
+          <p className="text-2xl font-bold tracking-tight tabular-nums">
+            {formatBytes(storage.bytes)}
+          </p>
+        </Row>
       </Section>
       <Section title="Delete">
         <Row
@@ -90,7 +101,7 @@ function SettingsSkeleton() {
     <div role="status" className="mt-8">
       <span className="sr-only">Loading your settings</span>
       <div aria-hidden className="space-y-4 motion-safe:animate-pulse">
-        {["h-52", "h-32", "h-52"].map((height, index) => (
+        {["h-52", "h-32", "h-32", "h-52"].map((height, index) => (
           <div key={index} className={`rounded-2xl bg-card ${height}`} />
         ))}
       </div>

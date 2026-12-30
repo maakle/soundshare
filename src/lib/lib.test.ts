@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { attachment } from "./attachment";
 import { audioExtension, isOwnUploadPath, titleFrom } from "./audio-file";
+import { formatBytes } from "./file-size";
 import { parseRange } from "./range";
 import { safeNext } from "./safe-next";
 import { formatTime } from "./time";
@@ -12,6 +13,19 @@ describe("formatTime", () => {
     [92_999, "1:32"],
     [3_725_000, "1:02:05"],
   ])("%i -> %s", (ms, expected) => expect(formatTime(ms)).toBe(expected));
+});
+
+describe("formatBytes", () => {
+  const MB = 1024 * 1024;
+  it.each([
+    [0, "0 MB"],
+    [2_000, "0.1 MB"],
+    [4.25 * MB, "4.3 MB"],
+    [300 * MB, "300 MB"],
+    [1023.7 * MB, "1 GB"],
+    [1.5 * 1024 * MB, "1.5 GB"],
+    [2500 * 1024 * MB, "2,500 GB"],
+  ])("%d -> %s", (bytes, expected) => expect(formatBytes(bytes)).toBe(expected));
 });
 
 describe("safeNext", () => {

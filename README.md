@@ -11,6 +11,7 @@ Upload a track, share one link, and get comments pinned to the exact second.
 - **Settle it**: edit your comments and mark threads as done, which tucks them away.
 - **Download** the original files. Owners always can; listeners if the owner allows it.
 - **Delete** single projects from their page or the list. The settings delete all of them, or the whole account.
+- **See your storage**: the settings show how much space your files take up.
 - **Sign in** with Google, a 6-digit code by email, or a link by email. Sessions last 30 days.
 
 **Soundshare is free to self-host.** It is open source under the [MIT license](LICENSE),
