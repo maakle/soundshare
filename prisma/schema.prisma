@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- App -------------------------------------------------------------------
+
+/// One piece of music, and the thing that gets shared.
+model Project {
+  id        String   @id @default(cuid())
+  /// Unguessable id used in the share link. Knowing it grants listening access.
+  slug      String   @unique
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownerId  String
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  versions Version[]
+
+  @@index([ownerId, updatedAt])
+  @@map("project")
+}
+
+/// One uploaded bounce of a project. Comments stay with the bounce they're about.
+model Version {
+  id         String   @id @default(cuid())
+  /// 1, 2, 3... shown as "v1".
+  number     Int
+  fileName   String
+  /// Location in the blob store. Never sent to the browser.
+  pathname   String   @unique
+  sizeBytes  Int
+  durationMs Int
+  /// Loudness over time, 0-100, computed in the browser at upload time.
+  peaks      Int[]
+  createdAt  DateTime @default(now())
+
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  comments  Comment[]
+
+  @@unique([projectId, number])
+  @@map("version")
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  body        String
+  /// Position in the audio. Null for replies, which inherit their parent's.
+  timestampMs Int?
+  createdAt   DateTime @default(now())
+
+  versionId String
+  version  Version   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId String?
+  parent   Comment?  @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("replies")
+
+  @@index([versionId, timestampMs])
+  @@index([parentId])
+  @@index([authorId])
+  @@map("comment")
+}
+
+// --- Better Auth -----------------------------------------------------------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  projects      Project[]
+  comments      Comment[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}

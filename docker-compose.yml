@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: soundshare
+      POSTGRES_PASSWORD: soundshare
+      POSTGRES_DB: soundshare
+    volumes: ["postgres:/var/lib/postgresql/data"]
+volumes:
+  postgres:
