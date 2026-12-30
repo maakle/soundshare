@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { LayoutGrid, Settings } from "lucide-react";
+import { LogoMark } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SidebarLink } from "@/components/sidebar-link";
 import { SidebarToggle } from "@/components/sidebar-toggle";
@@ -66,9 +67,14 @@ function Frame({ state, children }: { state: "ready" | "loading"; children: Reac
       data-sidebar={state}
       className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-x-clip border-r px-3 pb-3 whitespace-nowrap transition-[width] duration-200 collapsed:w-16 lg:flex"
     >
-      <div className="flex h-16 shrink-0 items-center justify-between">
-        <Link href="/projects" className="pl-3 text-xl font-bold tracking-tight collapsed:hidden">
-          soundshare
+      <div className="flex h-16 shrink-0 items-center justify-between collapsed:h-auto collapsed:flex-col collapsed:gap-2 collapsed:pt-5 collapsed:pb-2">
+        <Link
+          href="/projects"
+          aria-label="soundshare"
+          className="flex items-center gap-2.5 pl-3 text-xl font-bold tracking-tight collapsed:pl-0"
+        >
+          <LogoMark className="h-6 w-auto" />
+          <span className="collapsed:hidden">soundshare</span>
         </Link>
         <SidebarToggle />
       </div>

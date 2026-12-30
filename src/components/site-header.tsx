@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { getViewer } from "@/server/viewer";
 
@@ -7,7 +8,8 @@ export function SiteHeader() {
   return (
     <header>
       <div className="mx-auto flex h-16 w-full max-w-[88rem] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="text-xl font-bold tracking-tight">
+        <Link href="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
+          <LogoMark className="h-6 w-auto" />
           soundshare
         </Link>
         <nav className="flex items-center gap-1">
