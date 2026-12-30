@@ -10,8 +10,8 @@
  * compete with either. .project-accent colours waveforms by the --hue set with it.
  */
 :root {
-  --sidebar: #191919;
-  --background: #202020;
+  --sidebar: #202020;
+  --background: #191919;
   --foreground: #f5f4f0;
   --card: #2a2a2a;
   --card-foreground: var(--foreground);
