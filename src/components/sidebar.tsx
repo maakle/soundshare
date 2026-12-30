@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { LayoutGrid, Settings } from "lucide-react";
+import { AccountMenu } from "@/components/account-menu";
 import { LogoMark } from "@/components/logo";
-import { SignOutButton } from "@/components/sign-out-button";
 import { SidebarLink } from "@/components/sidebar-link";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { projectHue } from "@/lib/utils";
@@ -39,11 +39,8 @@ export async function Sidebar() {
         </ul>
         <SidebarLink href="/settings" label="Settings" icon={<Settings />} />
       </nav>
-      <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3 pl-3 collapsed:hidden">
-        <span className="truncate text-sm text-muted-foreground">
-          {viewer.name || viewer.email}
-        </span>
-        <SignOutButton />
+      <div className="mt-3 border-t pt-3">
+        <AccountMenu name={viewer.name || viewer.email} />
       </div>
     </Frame>
   );

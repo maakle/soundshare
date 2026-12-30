@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+export function useSignOut() {
   const [pending, setPending] = useState(false);
 
   async function signOut() {
@@ -16,12 +16,13 @@ export function SignOutButton() {
     else window.location.assign("/");
   }
 
+  return { pending, signOut };
+}
+
+export function SignOutButton() {
+  const { pending, signOut } = useSignOut();
   return (
-    <Button
-      variant="ghost"
-      disabled={pending}
-      onClick={signOut}
-    >
+    <Button variant="ghost" disabled={pending} onClick={signOut}>
       Sign out
     </Button>
   );
