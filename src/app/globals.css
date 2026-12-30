@@ -3,12 +3,14 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Colour carries meaning here: every project has its own hue (set --hue on
- * a .project-hue element) and every commenter has a colour. Controls stay neutral
- * so they never compete with either.
+ * Colour carries meaning here: every project has its own hue and every
+ * commenter has a colour. Pages share one background and controls stay neutral,
+ * so they never compete with either. Set --hue together with one of:
+ * - .project-row: a whole surface in the project's colour, for lists
+ * - .project-accent: only the waveform, for the project's own page
  */
 :root,
-.project-hue {
+.project-row {
   --background: oklch(0.225 0.045 var(--hue));
   --foreground: oklch(0.96 0.012 95);
   --card: oklch(0.29 0.05 var(--hue));
@@ -29,6 +31,10 @@
   --input: oklch(0.56 0.05 var(--hue));
   --ring: oklch(0.9 0.05 95);
   --wave: oklch(0.55 0.06 var(--hue));
+}
+
+.project-accent {
+  --wave: oklch(0.6 0.11 var(--hue));
 }
 
 :root {

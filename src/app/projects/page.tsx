@@ -51,7 +51,7 @@ async function Projects() {
           {projects.map((project) => (
             <li
               key={project.slug}
-              className="project-hue flex flex-col gap-x-6 gap-y-4 rounded-2xl bg-card p-5 text-foreground sm:flex-row sm:items-center"
+              className="project-row flex flex-col gap-x-6 gap-y-4 rounded-2xl bg-card p-5 text-foreground sm:flex-row sm:items-center"
               style={{ "--hue": projectHue(project.slug) } as CSSProperties}
             >
               <Link
