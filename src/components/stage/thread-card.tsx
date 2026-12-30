@@ -49,7 +49,7 @@ export function ThreadCard({
           type="button"
           onClick={() => onOpen(thread)}
           aria-label={`Play from ${formatTime(thread.timestampMs)}`}
-          className="rounded-full px-1.5 py-0.5 text-xs font-bold text-[#14201b] hover:brightness-110"
+          className="rounded-full px-1.5 py-0.5 text-xs font-bold text-[#191919] hover:brightness-110"
           style={{ backgroundColor: thread.author.color }}
         >
           {formatTime(thread.timestampMs)}

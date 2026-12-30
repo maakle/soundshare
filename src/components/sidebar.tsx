@@ -62,7 +62,7 @@ function Frame({ state, children }: { state: "ready" | "loading"; children: Reac
   return (
     <aside
       data-sidebar={state}
-      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-x-clip border-r px-3 pb-3 whitespace-nowrap transition-[width] duration-200 collapsed:w-16 lg:flex"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-x-clip border-r bg-sidebar px-3 pb-3 whitespace-nowrap transition-[width] duration-200 collapsed:w-16 lg:flex"
     >
       <div className="flex h-16 shrink-0 items-center justify-between collapsed:h-auto collapsed:flex-col collapsed:gap-2 collapsed:pt-5 collapsed:pb-2">
         <Link
