@@ -1,0 +1,51 @@
+{
+  "name": "soundshare",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma migrate deploy && next build",
+    "db:migrate": "prisma migrate dev",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@vercel/blob": "3.0.1",
+    "better-auth": "1.7.32",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.97.0",
+    "nanoid": "^6.0.2",
+    "next": "16.5.3",
+    "radix-ui": "^1.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "^6.51.2",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  }
+}
