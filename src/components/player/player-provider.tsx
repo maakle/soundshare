@@ -9,7 +9,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { PlayerBar } from "./player-bar";
 import { createPosition, type Position } from "./position";
 
 /** One version of a project, with what it takes to play and show it anywhere. */
@@ -30,6 +29,8 @@ type PlayerState = {
   failed: boolean;
   looping: boolean;
   muted: boolean;
+  /** The version the open page has its own controls for, see setOnPage. */
+  onPage: string | null;
 };
 
 type PlayerActions = {
@@ -197,6 +198,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       failed,
       looping,
       muted,
+      onPage,
       play: actions.play,
       swap: actions.swap,
       describe: actions.describe,
@@ -208,14 +210,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setMuted,
       setOnPage,
     }),
-    [track, playing, failed, looping, muted, actions],
+    [track, playing, failed, looping, muted, onPage, actions],
   );
 
   return (
     <PlayerContext value={player}>
       <PositionContext value={position}>
         {children}
-        {track && track.versionId !== onPage && <PlayerBar track={track} />}
         <audio
           ref={audioRef}
           loop={looping}

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DockedPlayer } from "@/components/player/player-bar";
 import { Sidebar, SidebarSkeleton } from "@/components/sidebar";
 import { SiteHeader } from "@/components/site-header";
 
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
         </div>
         {children}
+        <DockedPlayer />
       </div>
     </div>
   );

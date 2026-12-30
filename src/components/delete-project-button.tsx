@@ -1,17 +1,32 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { usePlayer } from "@/components/player/player-provider";
-import { Button } from "@/components/ui/button";
 import { deleteProject } from "@/server/actions";
 
-export function DeleteProjectButton({ slug, title }: { slug: string; title: string }) {
+export function DeleteProjectButton({
+  slug,
+  title,
+  leavePage = false,
+  children,
+}: {
+  slug: string;
+  title: string;
+  /** Go to the project list afterwards, for the project's own page. */
+  leavePage?: boolean;
+  children: ReactNode;
+}) {
+  const router = useRouter();
   const { track, close } = usePlayer();
 
   async function remove() {
     const result = await deleteProject(slug);
-    if (result.ok && track?.slug === slug) close();
+    if (result.ok) {
+      if (track?.slug === slug) close();
+      if (leavePage) router.replace("/projects");
+    }
     return result;
   }
 
@@ -22,9 +37,7 @@ export function DeleteProjectButton({ slug, title }: { slug: string; title: stri
       confirmLabel="Delete project"
       onConfirm={remove}
     >
-      <Button variant="ghost" size="icon" aria-label={`Delete ${title}`}>
-        <Trash2 />
-      </Button>
+      {children}
     </DeleteDialog>
   );
 }

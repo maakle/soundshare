@@ -15,20 +15,26 @@ import { SeekSlider } from "./seek-slider";
 const SKIP_MS = 10_000;
 
 /**
- * Keeps the current track in reach on every page but its own. Its height is
- * mirrored in --player-height, so other docked elements can sit above it.
+ * Keeps the current track in reach on every page but its own. Layouts place it
+ * at the end of their content column. Its height is mirrored in
+ * --player-height, so other docked elements can sit above it.
  */
-export function PlayerBar({ track }: { track: Track }) {
+export function DockedPlayer() {
+  const { track, onPage } = usePlayer();
+  return track && track.versionId !== onPage ? <PlayerBar track={track} /> : null;
+}
+
+function PlayerBar({ track }: { track: Track }) {
   const { playing, failed, toggle, seek, skip, close } = usePlayer();
 
   return (
     <section
       aria-label="Player"
       data-player-bar
-      className="sticky bottom-0 z-30 bg-background px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-4"
+      className="project-accent sticky bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)]"
       style={{ "--hue": projectHue(track.slug) } as CSSProperties}
     >
-      <div className="project-row relative flex h-20 items-center gap-3 overflow-hidden rounded-2xl bg-card px-4 text-foreground sm:gap-5 sm:px-5">
+      <div className="relative flex h-19.75 items-center gap-3 px-4 sm:gap-5 sm:px-6">
         <Link
           href={`/p/${track.slug}?v=${track.number}`}
           className="min-w-0 flex-1 rounded-md outline-offset-4 hover:underline md:max-w-60"

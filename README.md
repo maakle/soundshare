@@ -10,8 +10,12 @@ Upload a track, share one link, and get comments pinned to the exact second.
 - **Comment** at a moment in the audio, and reply in threads. This needs an account.
 - **Settle it**: edit your comments and mark threads as done, which tucks them away.
 - **Download** the original files. Owners always can; listeners if the owner allows it.
-- **Delete** all projects, or the whole account, from the settings.
+- **Delete** single projects from their page or the list. The settings delete all of them, or the whole account.
 - **Sign in** with Google, a 6-digit code by email, or a link by email. Sessions last 30 days.
+
+**Soundshare is free to self-host.** It is open source under the [MIT license](LICENSE),
+with no paid tier and no limits on projects or people. You only pay for whatever
+hosting you choose. See [Self-hosting](#self-hosting).
 
 Built with Next.js, Better Auth, Prisma, Postgres, Vercel Blob, Tailwind and shadcn/ui.
 
@@ -32,9 +36,17 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
 
 `pnpm test`, `pnpm typecheck` and `pnpm lint` check the code.
 
-## Deploy to Vercel
+## Self-hosting
 
-1. Import the repository in Vercel.
+Run your own copy in one of two ways. Both need a [Resend](https://resend.com)
+account for sign-in emails; Google sign-in is optional.
+
+- [**Vercel**](#on-vercel): no server to look after.
+- [**Your own server**](#on-your-own-server): audio stays on your disk.
+
+### On Vercel
+
+1. Fork this repository and import the fork in Vercel.
 2. In the project's **Storage** tab, add **Prisma Postgres** and a **Blob** store
    with **private** access. Both set their own environment variables.
 3. Add the remaining variables:
@@ -54,7 +66,59 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
    included, and this gives every preview branch its own empty database. Without
    it, previews use and migrate the production database.
 6. Deploy. If you deployed before adding the database, redeploy so the build
-   picks up the new variables.
+   picks up the new variables. The same goes for changing the domain.
+
+### On your own server
+
+You need Node 22+, pnpm, a Postgres database and a domain with HTTPS.
+
+1. Get the code and create the settings file:
+
+   ```bash
+   git clone https://github.com/maakle/soundshare.git && cd soundshare
+   cp .env.example .env
+   ```
+
+2. Fill in `.env`:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Your Postgres database |
+   | `BETTER_AUTH_SECRET` | Output of `openssl rand -base64 32` |
+   | `BETTER_AUTH_URL` | The address people will open, e.g. `https://soundshare.example` |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | From Resend, using a domain you've verified there. Without them, sign-in codes only appear in the server's log. |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional, set up as in step 4 above |
+
+   Leave `BLOB_READ_WRITE_TOKEN` empty to keep audio in `./.data`.
+
+   `docker compose up -d` starts a Postgres that matches the example
+   `DATABASE_URL`. Its password is public, so change it in both files first.
+
+3. Install, prepare the database, build and start:
+
+   ```bash
+   pnpm install
+   pnpm prisma migrate deploy
+   pnpm build
+   pnpm start
+   ```
+
+   It listens on port 3000. Use systemd, pm2 or similar to keep it running.
+
+4. Put a reverse proxy with HTTPS in front. With [Caddy](https://caddyserver.com)
+   this is the whole configuration:
+
+   ```
+   soundshare.example {
+     reverse_proxy localhost:3000
+   }
+   ```
+
+   With nginx, also set `client_max_body_size 300m` and pass on the `Host`,
+   `X-Forwarded-For` and `X-Forwarded-Proto` headers.
+
+Back up the database and the `.data` folder together. To update, run `git pull`
+and repeat step 3.
 
 ## How it fits together
 
@@ -62,6 +126,7 @@ printed in the terminal. Without a Blob store, audio is kept in `./.data`.
 | --- | --- |
 | `src/server` | Auth, database, storage, email and server actions. Permission checks live here. |
 | `src/components/stage` | The waveform and the comment threads beneath it |
+| `src/app/(site)` | Landing page and sign-in |
 | `src/app/(app)` | Pages with the sidebar: projects, settings and the shared project page |
 | `src/app/(app)/p/[slug]` | The shared project page |
 | `src/app/api` | Uploads, audio playback and Better Auth |
